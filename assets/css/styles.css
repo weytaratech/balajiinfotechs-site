@@ -345,6 +345,18 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
 .reveal.visible { opacity: 1; transform: none; }
 
+/* ---------- Back to top ---------- */
+.back-to-top {
+  position: fixed; bottom: 28px; right: 28px; z-index: 99;
+  width: 48px; height: 48px; border-radius: 50%; background: var(--red);
+  color: #fff; border: none; cursor: pointer; opacity: 0; visibility: hidden;
+  transform: translateY(20px); transition: opacity .3s var(--ease), transform .3s var(--ease), background .2s;
+  display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow);
+}
+.back-to-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+.back-to-top:hover { background: var(--red-dark); transform: translateY(-2px); }
+.back-to-top svg { width: 20px; height: 20px; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1080px) {
   .hero-grid { grid-template-columns: 1fr; }

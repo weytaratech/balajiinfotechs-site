@@ -16,6 +16,23 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  /* ---- back to top button ---- */
+  var backToTop = document.getElementById('backToTop');
+  function toggleBackToTop() {
+    if (!backToTop) return;
+    if (window.scrollY > 300) {
+      backToTop.classList.add('visible');
+    } else {
+      backToTop.classList.remove('visible');
+    }
+  }
+  if (backToTop) {
+    window.addEventListener('scroll', toggleBackToTop, { passive: true });
+    backToTop.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
   /* ---- mobile menu ---- */
   var toggle = document.getElementById('menuToggle');
   var nav = document.getElementById('navLinks');
