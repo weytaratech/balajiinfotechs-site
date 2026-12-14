@@ -105,11 +105,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   transition: box-shadow .25s var(--ease);
 }
 .site-header.scrolled { box-shadow: 0 8px 28px rgba(10,31,58,.10); }
-.navbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 14px; padding-bottom: 14px; }
+.navbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 12px; padding-bottom: 12px; }
 .logo { display: flex; align-items: center; gap: 12px; }
 .logo picture { display: block; line-height: 1; }
-.logo img, .logo svg { height: 70px; width: auto; max-width: 280px; object-fit: contain; display: block; }
-.logo picture source { max-width: 280px; }
+.logo img, .logo svg { height: 62px; width: auto; max-width: 260px; object-fit: contain; display: block; }
+.logo picture source { max-width: 260px; }
 .logo .logo-text { display: flex; flex-direction: column; line-height: 1.05; }
 .logo .logo-name { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 1.28rem; color: var(--navy); letter-spacing: .01em; }
 .logo .logo-name span { color: var(--blue); }
@@ -379,7 +379,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .menu-toggle { display: block; }
   .navbar { position: relative; }
   .topbar .top-left, .topbar .top-right { gap: 14px; }
-  .logo img, .logo svg { height: 56px; max-width: 220px; }
+  .logo img, .logo svg { height: 52px; max-width: 200px; }
 }
 @media (max-width: 560px) {
   .form-grid { grid-template-columns: 1fr; }
@@ -388,7 +388,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .category-card { min-height: 400px; }
   .container { padding: 0 18px; }
   .topbar { display: none; }
-  .logo img, .logo svg { height: 48px; max-width: 190px; }
+  .logo img, .logo svg { height: 44px; max-width: 165px; }
 }
 
 /* ---------- Reduced motion ---------- */
