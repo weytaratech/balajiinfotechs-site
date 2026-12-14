@@ -341,6 +341,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .footer-bottom a:hover { color: #fff; }
 
 /* ---------- Reveal animation ---------- */
+.no-js .reveal { opacity: 1; transform: none; transition: none; }
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
 .reveal.visible { opacity: 1; transform: none; }
 

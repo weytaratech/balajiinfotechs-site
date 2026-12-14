@@ -2,6 +2,9 @@
 (function () {
   'use strict';
 
+  /* Remove no-js so reveal animations run; content stays visible if JS never loads */
+  document.documentElement.classList.remove('no-js');
+
   var reduceMotion = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
