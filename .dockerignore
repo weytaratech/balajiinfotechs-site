@@ -1,0 +1,9 @@
+.git
+.next
+node_modules
+.env*
+*.log
+AGENTS.md
+docs/
+legacy-static/
+.nojekyll
