@@ -107,7 +107,7 @@
   /* ---- per-category "Request a Quote" preselects service ---- */
   var serviceSelect = document.getElementById('fService');
   document.querySelectorAll('[data-service]').forEach(function (el) {
-    el.addEventListener('click', function () {
+    el.addEventListener('click', function (e) {
       var service = el.getAttribute('data-service');
       if (serviceSelect && service) {
         var found = Array.prototype.slice.call(serviceSelect.options).some(function (o) {
@@ -115,40 +115,81 @@
         });
         if (found) serviceSelect.value = service;
       }
+
+      if (el.tagName === 'A') {
+        e.preventDefault();
+        var whatsappText = 'Hi, I want a quote for ' + (service || 'your services');
+        var whatsappUrl = 'https://wa.me/919623007657?text=' + encodeURIComponent(whatsappText);
+        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      }
     });
   });
 
-  /* ---- contact form -> mailto ---- */
+  /* ---- contact form -> WhatsApp ---- */
   var form = document.getElementById('quoteForm');
   if (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (!form.checkValidity()) { form.reportValidity(); return; }
-      var d = new FormData(form);
-      var name = (d.get('name') || '').toString();
-      var phone = (d.get('phone') || '').toString();
-      var email = (d.get('email') || '').toString();
-      var city = (d.get('city') || '').toString();
-      var service = (d.get('service') || '').toString();
-      var message = (d.get('message') || '').toString();
 
-      var subject = 'Requirement' + (service ? ' – ' + service : '') + (name ? ' – ' + name : '');
-      var body =
+      var nameInput = document.getElementById('fName');
+      var mobileInput = document.getElementById('fPhone');
+      var emailInput = document.getElementById('fEmail');
+      var cityInput = document.getElementById('fCity');
+      var serviceInput = document.getElementById('fService');
+      var messageInput = document.getElementById('fMessage');
+
+      var name = nameInput ? nameInput.value.trim() : '';
+      var mobile = mobileInput ? mobileInput.value.trim() : '';
+      var email = emailInput ? emailInput.value.trim() : '';
+      var city = cityInput ? cityInput.value.trim() : '';
+      var service = serviceInput ? serviceInput.value.trim() : '';
+      var message = messageInput ? messageInput.value.trim().slice(0, 800) : '';
+      var digits = mobile.replace(/[^0-9]/g, '').replace(/^91(?=[0-9]{10}$)/, '');
+
+      form.querySelectorAll('.form-error').forEach(function (el) { el.remove(); });
+      [nameInput, mobileInput, serviceInput, messageInput].forEach(function (el) {
+        if (el) el.removeAttribute('aria-invalid');
+      });
+
+      var invalid = [];
+      if (!name) invalid.push([nameInput, 'Please enter your name.']);
+      if (!/^[0-9]{10}$/.test(digits)) invalid.push([mobileInput, 'Please enter a valid 10-digit mobile number.']);
+      if (!service) invalid.push([serviceInput, 'Please select a product or service.']);
+      if (!message) invalid.push([messageInput, 'Please enter your requirement.']);
+
+      if (invalid.length) {
+        invalid.forEach(function (item) {
+          if (!item[0]) return;
+          item[0].setAttribute('aria-invalid', 'true');
+          var error = document.createElement('span');
+          error.className = 'form-error';
+          error.setAttribute('role', 'alert');
+          error.textContent = item[1];
+          item[0].closest('.form-field').appendChild(error);
+        });
+        invalid[0][0].focus();
+        return;
+      }
+
+      var text = 'New Enquiry – Balaji Infotech website\n' +
         'Name: ' + name + '\n' +
-        'Phone: ' + phone + '\n' +
-        'Email: ' + email + '\n' +
-        'City: ' + city + '\n' +
-        'Service Required: ' + service + '\n\n' +
-        'Requirement:\n' + message + '\n\n' +
-        'Sent from the Balaji Infotech website.';
+        'Mobile: ' + digits + '\n' +
+        'Email: ' + (email || '-') + '\n' +
+        'Interested in: ' + service + '\n' +
+        'Location: ' + (city || '-') + '\n' +
+        'Message: ' + message;
 
-      var mailto = 'mailto:balajiinfotech45@gmail.com' +
-        '?subject=' + encodeURIComponent(subject) +
-        '&body=' + encodeURIComponent(body);
-
-      window.location.href = mailto;
+      var whatsappUrl = 'https://wa.me/919623007657?text=' + encodeURIComponent(text);
       var ok = document.getElementById('formSuccess');
+      var fallback = document.getElementById('whatsappFallback');
       if (ok) ok.style.display = 'block';
+      if (fallback) {
+        fallback.href = whatsappUrl;
+        fallback.style.display = 'inline-block';
+      }
+
+      var newTab = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      if (!newTab) window.location.href = whatsappUrl;
     });
   }
 
