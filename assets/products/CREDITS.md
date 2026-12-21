@@ -63,3 +63,25 @@ Reference images sourced from Wikimedia Commons. See `credits.html`.
 - **assets/images/electrical/electrical_2.jpg** — Power cables.jpg — Pawarbhushan — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Power_cables.jpg
 - **assets/images/electrical/electrical_3.jpg** — Large Voltage Electrical Cable.jpg — University of Dundee Museum Services — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Large_Voltage_Electrical_Cable.jpg
 - **assets/images/electrical/electrical_4.jpg** — ELECTRICAL SOCKET.jpg — Ranjithkumar Murugesan — CC0 — https://commons.wikimedia.org/wiki/File:ELECTRICAL_SOCKET.jpg
+
+## Featured Unsplash images
+
+Featured product-card and hero images below were downloaded from Unsplash at high resolution and resized for the web. Unsplash License: https://unsplash.com/license
+
+- **assets/products/unsplash/hero-banner.jpg** — Server room aisle with metal equipment racks — https://unsplash.com/photos/lVZjvw-u9V8
+- **assets/products/unsplash/cctv.jpg** — White surveillance camera hanging on wall — Alan J. Hendry (@imedianamibia) — https://unsplash.com/photos/KNt4zd8HPb0
+- **assets/products/unsplash/epabx.jpg** — Black IP desk phone on black wooden table — Julian Hochgesang (@julianhochgesang) — https://unsplash.com/photos/Dkn8-zPIbwo
+- **assets/products/unsplash/face-biometric.jpg** — Glowing fingerprint on circular scanner — George Prentzas (@georgeprentzas) — https://unsplash.com/photos/SRFG7iwktDk
+- **assets/products/unsplash/access-control.jpg** — A card reader and a dark door are visible — Jakub Żerdzicki (@jakubzerdzicki) — https://unsplash.com/photos/pLD-QID7x3k
+- **assets/products/unsplash/pa-microphone.jpg** — Silver microphone near audio mixer — @dylu — https://unsplash.com/photos/xPugU5J5ePc
+- **assets/products/unsplash/fire-alarm.jpg** — Fire alarm system, ready to be triggered — Jakub Żerdzicki (@jakubzerdzicki) — https://unsplash.com/photos/v2WdGv6n_mc
+- **assets/products/unsplash/smoke-detector.jpg** — A light bulb on a table (ceiling fire alarm) — Yosuke Ota (@yosuke_ota) — https://unsplash.com/photos/2uyCMNGYhnM
+- **assets/products/unsplash/server-rack.jpg** — A rack of servers in a server room — Kevin Ache (@kevinache) — https://unsplash.com/photos/2JJ3wBHu4_0
+- **assets/products/unsplash/patch-panel.jpg** — A close up of a network switch box — @dkfra19 — https://unsplash.com/photos/pl6My-v7gnE
+- **assets/products/unsplash/fiber-cabling.jpg** — Fiber optic cables in network switch — @kirill2020 — https://unsplash.com/photos/eVWWr6nmDf8
+- **assets/products/unsplash/pa-mixer.jpg** — Black and green audio mixer — @james2k — https://unsplash.com/photos/F2h_WbKnX4o
+- **assets/products/unsplash/electrical-panel.jpg** — Electrician testing electrical panel with multimeter — @toolmash — https://unsplash.com/photos/PkHf7BUWbtk
+- **assets/products/unsplash/system-installation.jpg** — A technician works on a server rack with electronic equipment — Valentin Lacoste (@valentinlacoste) — https://unsplash.com/photos/Au6-AcBY-rg
+- **assets/products/unsplash/amc-service.jpg** — Technician working on network equipment with tools — Valentin Lacoste (@valentinlacoste) — https://unsplash.com/photos/fJTyegEd-6k
+
+Retained local featured images are credited above by filename: `firepanel_3.jpg`, `ups_2.jpg`, and `telephone_4.jpg`.

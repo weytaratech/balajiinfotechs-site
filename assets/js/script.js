@@ -55,6 +55,16 @@
 
   /* ---- scroll reveal ---- */
   var revealEls = document.querySelectorAll('.reveal');
+  if (!reduceMotion && 'WeakMap' in window) {
+    var revealCounts = new WeakMap();
+    revealEls.forEach(function (el) {
+      var parent = el.parentElement;
+      if (!parent) return;
+      var count = revealCounts.get(parent) || 0;
+      if (count < 6) el.style.setProperty('--reveal-delay', (count * 70) + 'ms');
+      revealCounts.set(parent, count + 1);
+    });
+  }
   if (!reduceMotion && 'IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
@@ -64,6 +74,170 @@
     revealEls.forEach(function (el) { io.observe(el); });
   } else {
     revealEls.forEach(function (el) { el.classList.add('visible'); });
+  }
+
+  /* ---- brand partner logo chain ---- */
+  var brandCarousel = document.querySelector('.brand-carousel');
+  if (brandCarousel) {
+    var brandViewport = brandCarousel.querySelector('[data-brand-viewport]');
+    var brandTrack = document.getElementById('brandTrack');
+
+    if (brandViewport && brandTrack) {
+      var brandRunner = document.createElement('div');
+      brandRunner.className = 'brand-track-runner';
+      brandTrack.parentNode.insertBefore(brandRunner, brandTrack);
+      brandRunner.appendChild(brandTrack);
+      brandCarousel.classList.add('is-ready');
+
+      var brandDuplicate = null;
+      var brandCards = [];
+      var activeBrandCard = null;
+      var brandFrame = 0;
+      var pointerOverBrands = false;
+      var focusWithinBrands = false;
+      var brandSectionVisible = !('IntersectionObserver' in window);
+      var motionPreference = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)');
+      var reduceBrandMotion = !!(motionPreference && motionPreference.matches);
+
+      function isBrandMotionPaused() {
+        return reduceBrandMotion || pointerOverBrands ||
+          focusWithinBrands || document.hidden || !brandSectionVisible;
+      }
+
+      function clearActiveBrand() {
+        if (activeBrandCard) activeBrandCard.removeAttribute('data-brand-active');
+        activeBrandCard = null;
+      }
+
+      function cacheBrandCards() {
+        brandCards = brandRunner.querySelectorAll('.brand-card');
+      }
+
+      function updateActiveBrand() {
+        if (!brandCards.length || reduceBrandMotion) return;
+
+        var viewportRect = brandViewport.getBoundingClientRect();
+        var centerX = viewportRect.left + viewportRect.width / 2;
+        var closestCard = null;
+        var closestDistance = Infinity;
+
+        for (var i = 0; i < brandCards.length; i += 1) {
+          var cardRect = brandCards[i].getBoundingClientRect();
+          var distance = Math.abs(cardRect.left + cardRect.width / 2 - centerX);
+          if (distance < closestDistance) {
+            closestCard = brandCards[i];
+            closestDistance = distance;
+          }
+        }
+
+        if (activeBrandCard && activeBrandCard !== closestCard) {
+          activeBrandCard.removeAttribute('data-brand-active');
+        }
+        activeBrandCard = closestCard;
+        if (activeBrandCard) activeBrandCard.setAttribute('data-brand-active', 'true');
+      }
+
+      function stopBrandFrame() {
+        if (brandFrame) {
+          window.cancelAnimationFrame(brandFrame);
+          brandFrame = 0;
+        }
+      }
+
+      function updateBrandFrame() {
+        brandFrame = 0;
+        if (isBrandMotionPaused()) return;
+        updateActiveBrand();
+        brandFrame = window.requestAnimationFrame(updateBrandFrame);
+      }
+
+      function syncBrandMotion() {
+        var paused = isBrandMotionPaused();
+        brandCarousel.setAttribute('data-paused', paused ? 'true' : 'false');
+
+        if (paused) {
+          stopBrandFrame();
+        } else if (!brandFrame) {
+          updateActiveBrand();
+          brandFrame = window.requestAnimationFrame(updateBrandFrame);
+        }
+      }
+
+      function setBrandMotionMode() {
+        stopBrandFrame();
+        clearActiveBrand();
+
+        if (reduceBrandMotion) {
+          if (brandDuplicate) {
+            brandDuplicate.remove();
+            brandDuplicate = null;
+          }
+          brandCarousel.classList.add('is-static');
+        } else {
+          brandCarousel.classList.remove('is-static');
+          if (!brandDuplicate) {
+            brandDuplicate = brandTrack.cloneNode(true);
+            brandDuplicate.removeAttribute('id');
+            brandDuplicate.removeAttribute('aria-label');
+            brandDuplicate.setAttribute('aria-hidden', 'true');
+            brandDuplicate.setAttribute('inert', '');
+            brandDuplicate.classList.add('brand-track-duplicate');
+            brandDuplicate.querySelectorAll('[id]').forEach(function (element) {
+              element.removeAttribute('id');
+            });
+            brandRunner.appendChild(brandDuplicate);
+          }
+        }
+
+        cacheBrandCards();
+        syncBrandMotion();
+      }
+
+      brandCarousel.addEventListener('pointerenter', function (event) {
+        if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
+          pointerOverBrands = true;
+          syncBrandMotion();
+        }
+      });
+      brandCarousel.addEventListener('pointerleave', function () {
+        pointerOverBrands = false;
+        syncBrandMotion();
+      });
+      brandCarousel.addEventListener('focusin', function () {
+        focusWithinBrands = true;
+        syncBrandMotion();
+      });
+      brandCarousel.addEventListener('focusout', function (event) {
+        if (!brandCarousel.contains(event.relatedTarget)) {
+          focusWithinBrands = false;
+          syncBrandMotion();
+        }
+      });
+      document.addEventListener('visibilitychange', syncBrandMotion);
+
+      if ('IntersectionObserver' in window) {
+        var brandVisibilityObserver = new IntersectionObserver(function (entries) {
+          brandSectionVisible = entries[0].isIntersecting;
+          syncBrandMotion();
+        }, { threshold: 0.01 });
+        brandVisibilityObserver.observe(brandCarousel);
+      }
+
+      if (motionPreference) {
+        var onBrandMotionPreferenceChange = function (event) {
+          reduceBrandMotion = event.matches;
+          setBrandMotionMode();
+        };
+        if (motionPreference.addEventListener) {
+          motionPreference.addEventListener('change', onBrandMotionPreferenceChange);
+        } else if (motionPreference.addListener) {
+          motionPreference.addListener(onBrandMotionPreferenceChange);
+        }
+      }
+
+      setBrandMotionMode();
+    }
   }
 
   /* ---- active nav highlight ---- */
@@ -98,35 +272,34 @@
     });
   });
 
-  /* ---- contact form -> mailto ---- */
+  /* ---- contact form -> WhatsApp enquiry ---- */
   var form = document.getElementById('quoteForm');
   if (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
       var d = new FormData(form);
-      var name = (d.get('name') || '').toString();
-      var phone = (d.get('phone') || '').toString();
-      var email = (d.get('email') || '').toString();
-      var city = (d.get('city') || '').toString();
-      var service = (d.get('service') || '').toString();
-      var message = (d.get('message') || '').toString();
+      var name = (d.get('name') || '').toString().trim();
+      var phone = (d.get('phone') || '').toString().trim();
+      var email = (d.get('email') || '').toString().trim();
+      var city = (d.get('city') || '').toString().trim();
+      var service = (d.get('service') || '').toString().trim();
+      var message = (d.get('message') || '').toString().trim();
 
-      var subject = 'Requirement' + (service ? ' – ' + service : '') + (name ? ' – ' + name : '');
-      var body =
+      var text =
+        'Hello Balaji Infotech,\n\n' +
+        'I would like to enquire about ' + (service || 'your IT, security & communication services') + '.\n\n' +
         'Name: ' + name + '\n' +
         'Phone: ' + phone + '\n' +
-        'Email: ' + email + '\n' +
-        'City: ' + city + '\n' +
-        'Service Required: ' + service + '\n\n' +
-        'Requirement:\n' + message + '\n\n' +
+        (email ? 'Email: ' + email + '\n' : '') +
+        (city ? 'City: ' + city + '\n' : '') +
+        '\nRequirement:\n' + message + '\n\n' +
         'Sent from the Balaji Infotech website.';
 
-      var mailto = 'mailto:balajiinfotech45@gmail.com' +
-        '?subject=' + encodeURIComponent(subject) +
-        '&body=' + encodeURIComponent(body);
+      var whatsappUrl = 'https://wa.me/919623007657?text=' + encodeURIComponent(text);
+      var whatsappWindow = window.open(whatsappUrl, '_blank');
+      if (!whatsappWindow) window.location.href = whatsappUrl;
 
-      window.location.href = mailto;
       var ok = document.getElementById('formSuccess');
       if (ok) ok.style.display = 'block';
     });
