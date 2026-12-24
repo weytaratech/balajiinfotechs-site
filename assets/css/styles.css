@@ -379,11 +379,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .brand-attribution a { color: var(--lime-deep); text-decoration: underline; text-underline-offset: 2px; }
 .brand-attribution a:hover { color: var(--ink); }
 .brand-carousel.is-ready .brand-track-runner { animation: brandRail var(--brand-duration, 56s) linear infinite; }
-.brand-carousel[data-paused="true"] .brand-track-runner { animation-play-state: paused; }
-@media (hover: hover) and (pointer: fine) {
-  .brand-carousel:hover .brand-track-runner { animation-play-state: paused; }
-}
-.brand-carousel:focus-within .brand-track-runner { animation-play-state: paused; }
 @keyframes brandRail {
   0% { transform: translate3d(0, 0, 0); }
   50% { transform: translate3d(-25%, -3px, 0); }

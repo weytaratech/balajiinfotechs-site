@@ -93,16 +93,12 @@
       var brandCards = [];
       var activeBrandCard = null;
       var brandFrame = 0;
-      var pointerOverBrands = false;
-      var focusWithinBrands = false;
-      var brandSectionVisible = !('IntersectionObserver' in window);
       var motionPreference = window.matchMedia &&
         window.matchMedia('(prefers-reduced-motion: reduce)');
       var reduceBrandMotion = !!(motionPreference && motionPreference.matches);
 
       function isBrandMotionPaused() {
-        return reduceBrandMotion || pointerOverBrands ||
-          focusWithinBrands || document.hidden || !brandSectionVisible;
+        return reduceBrandMotion || document.hidden;
       }
 
       function clearActiveBrand() {
@@ -194,35 +190,7 @@
         syncBrandMotion();
       }
 
-      brandCarousel.addEventListener('pointerenter', function (event) {
-        if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
-          pointerOverBrands = true;
-          syncBrandMotion();
-        }
-      });
-      brandCarousel.addEventListener('pointerleave', function () {
-        pointerOverBrands = false;
-        syncBrandMotion();
-      });
-      brandCarousel.addEventListener('focusin', function () {
-        focusWithinBrands = true;
-        syncBrandMotion();
-      });
-      brandCarousel.addEventListener('focusout', function (event) {
-        if (!brandCarousel.contains(event.relatedTarget)) {
-          focusWithinBrands = false;
-          syncBrandMotion();
-        }
-      });
       document.addEventListener('visibilitychange', syncBrandMotion);
-
-      if ('IntersectionObserver' in window) {
-        var brandVisibilityObserver = new IntersectionObserver(function (entries) {
-          brandSectionVisible = entries[0].isIntersecting;
-          syncBrandMotion();
-        }, { threshold: 0.01 });
-        brandVisibilityObserver.observe(brandCarousel);
-      }
 
       if (motionPreference) {
         var onBrandMotionPreferenceChange = function (event) {
