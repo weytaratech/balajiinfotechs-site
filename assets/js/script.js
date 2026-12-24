@@ -91,6 +91,7 @@
 
       var brandDuplicate = null;
       var brandCards = [];
+      var brandCardMetrics = [];
       var activeBrandCard = null;
       var brandFrame = 0;
       var brandOffset = 0;
@@ -111,30 +112,55 @@
 
       function cacheBrandCards() {
         brandCards = brandRunner.querySelectorAll('.brand-card');
+        brandCardMetrics = [];
+        for (var i = 0; i < brandCards.length; i += 1) {
+          brandCardMetrics.push({
+            el: brandCards[i],
+            center: brandCards[i].offsetLeft + brandCards[i].offsetWidth / 2,
+            focus: 0,
+            lastValue: null
+          });
+        }
       }
 
-      function updateActiveBrand() {
-        if (!brandCards.length || reduceBrandMotion) return;
+      function updateActiveBrand(dt) {
+        if (!brandCardMetrics.length || reduceBrandMotion) return;
 
         var viewportRect = brandViewport.getBoundingClientRect();
         var centerX = viewportRect.left + viewportRect.width / 2;
-        var closestCard = null;
+        var runnerLeft = brandRunner.getBoundingClientRect().left;
+        var influence = Math.max(240, Math.min(viewportRect.width * 0.4, 420));
+        var ease = 1 - Math.exp(-dt * 12);
+
+        var closestItem = null;
         var closestDistance = Infinity;
+        var activeDistance = Infinity;
 
-        for (var i = 0; i < brandCards.length; i += 1) {
-          var cardRect = brandCards[i].getBoundingClientRect();
-          var distance = Math.abs(cardRect.left + cardRect.width / 2 - centerX);
-          if (distance < closestDistance) {
-            closestCard = brandCards[i];
-            closestDistance = distance;
+        for (var i = 0; i < brandCardMetrics.length; i += 1) {
+          var item = brandCardMetrics[i];
+          var distance = Math.abs(runnerLeft + item.center - centerX);
+          var raw = Math.max(0, 1 - distance / influence);
+          var targetFocus = raw * raw * (3 - 2 * raw);
+          item.focus += (targetFocus - item.focus) * ease;
+          if (item.focus < 0.001) item.focus = 0;
+
+          var value = item.focus.toFixed(3);
+          if (item.lastValue !== value) {
+            item.el.style.setProperty('--brand-focus', value);
+            item.lastValue = value;
           }
+          if (distance < closestDistance) {
+            closestDistance = distance;
+            closestItem = item;
+          }
+          if (item.el === activeBrandCard) activeDistance = distance;
         }
 
-        if (activeBrandCard && activeBrandCard !== closestCard) {
-          activeBrandCard.removeAttribute('data-brand-active');
+        if (closestItem && (!activeBrandCard || closestDistance + 18 < activeDistance)) {
+          clearActiveBrand();
+          activeBrandCard = closestItem.el;
+          activeBrandCard.setAttribute('data-brand-active', 'true');
         }
-        activeBrandCard = closestCard;
-        if (activeBrandCard) activeBrandCard.setAttribute('data-brand-active', 'true');
       }
 
       function stopBrandFrame() {
@@ -151,16 +177,16 @@
           brandLastTime = 0;
           return;
         }
-        if (brandLastTime && !reduceBrandMotion) {
+        var elapsed = brandLastTime ? Math.min((now - brandLastTime) / 1000, 0.1) : 0;
+        if (elapsed && !reduceBrandMotion) {
           var trackWidth = brandTrack.getBoundingClientRect().width;
           if (trackWidth > 0) {
-            var elapsed = Math.min((now - brandLastTime) / 1000, 0.1);
             brandOffset = (brandOffset + brandSpeed * elapsed) % trackWidth;
             brandRunner.style.transform = 'translate3d(' + (-brandOffset) + 'px, 0, 0)';
           }
         }
         brandLastTime = now;
-        updateActiveBrand();
+        updateActiveBrand(Math.max(elapsed, 0.016));
         brandFrame = window.requestAnimationFrame(updateBrandFrame);
       }
 
@@ -172,7 +198,7 @@
           stopBrandFrame();
         } else if (!brandFrame) {
           brandLastTime = 0;
-          updateActiveBrand();
+          updateActiveBrand(0.25);
           brandFrame = window.requestAnimationFrame(updateBrandFrame);
         }
       }
@@ -184,6 +210,9 @@
         if (reduceBrandMotion) {
           brandOffset = 0;
           brandRunner.style.transform = '';
+          for (var i = 0; i < brandCards.length; i += 1) {
+            brandCards[i].style.removeProperty('--brand-focus');
+          }
           if (brandDuplicate) {
             brandDuplicate.remove();
             brandDuplicate = null;
@@ -210,6 +239,10 @@
       }
 
       document.addEventListener('visibilitychange', syncBrandMotion);
+      window.addEventListener('resize', function () {
+        cacheBrandCards();
+        updateActiveBrand(0.25);
+      }, { passive: true });
 
       if (motionPreference) {
         var onBrandMotionPreferenceChange = function (event) {
