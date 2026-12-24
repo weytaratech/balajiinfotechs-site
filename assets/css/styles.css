@@ -335,7 +335,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .industry-desc { font-size: .9rem; color: var(--muted); margin-top: 8px; }
 
 /* ---------- Brand partner carousel ---------- */
-.brand-carousel { --brand-gap: clamp(16px, 2vw, 24px); --brand-duration: 56s; }
+.brand-carousel {
+  --brand-gap: clamp(16px, 2vw, 24px);
+  --brand-ease: cubic-bezier(.22, 1.28, .36, 1);
+}
 .brand-viewport {
   position: relative; overflow: hidden; width: 100%; padding: 28px 0;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
@@ -352,38 +355,35 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   min-height: 184px; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
   padding: 20px 16px; border: 1px solid var(--line); border-radius: var(--radius);
   background: var(--card); box-shadow: var(--shadow-sm); text-align: center;
-  opacity: .74; transform: scale(.9); transform-origin: center;
-  transition: transform .38s var(--ease), opacity .38s var(--ease), border-color .38s var(--ease), box-shadow .38s var(--ease);
+  opacity: .68; transform: scale(.9); transform-origin: center;
+  transition: transform .58s var(--brand-ease), opacity .42s var(--ease),
+    border-color .42s var(--ease), box-shadow .58s var(--ease), background-color .42s var(--ease);
 }
 .brand-card[data-brand-active="true"] {
-  z-index: 2; border-color: var(--lime-dark);
-  box-shadow: 0 18px 38px color-mix(in srgb, var(--ink) 17%, transparent), 0 0 24px color-mix(in srgb, var(--lime) 26%, transparent);
-  opacity: 1; transform: scale(1.08);
+  z-index: 2; border-color: var(--lime-dark); background: var(--white);
+  box-shadow: 0 20px 44px color-mix(in srgb, var(--ink) 20%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--lime) 55%, transparent),
+    0 0 34px color-mix(in srgb, var(--lime) 42%, transparent);
+  opacity: 1; transform: scale(1.1) translateY(-6px);
 }
 .brand-card-logo { display: flex; align-items: center; justify-content: center; width: 100%; height: 112px; }
 .brand-card-logo img {
   display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain;
-  filter: grayscale(.5); transition: filter .38s var(--ease), transform .38s var(--ease);
+  filter: grayscale(.55); transition: filter .42s var(--ease), transform .58s var(--brand-ease);
 }
 .brand-card:hover .brand-card-logo img,
 .brand-card[data-brand-active="true"] .brand-card-logo img { filter: none; }
-.brand-card[data-brand-active="true"] .brand-card-logo img { animation: brandLogoFloat 2.6s ease-in-out infinite alternate; }
+.brand-card[data-brand-active="true"] .brand-card-logo img { animation: brandLogoFloat 2.2s ease-in-out infinite alternate; }
 .brand-carousel.is-ready .brand-card:hover:not([data-brand-active="true"]) {
-  transform: scale(.97) translateY(-3px); opacity: 1; border-color: var(--lime-dark);
+  transform: scale(.98) translateY(-3px); opacity: 1; border-color: var(--lime-dark);
 }
 @keyframes brandLogoFloat {
-  from { transform: scale(1.04) translateY(0); }
-  to { transform: scale(1.04) translateY(-3px); }
+  from { transform: scale(1.05) translateY(0); }
+  to { transform: scale(1.05) translateY(-4px); }
 }
 .brand-attribution { margin: 10px auto 0; color: var(--muted); font-size: .78rem; text-align: center; }
 .brand-attribution a { color: var(--lime-deep); text-decoration: underline; text-underline-offset: 2px; }
 .brand-attribution a:hover { color: var(--ink); }
-.brand-carousel.is-ready .brand-track-runner { animation: brandRail var(--brand-duration, 56s) linear infinite; }
-@keyframes brandRail {
-  0% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(-25%, -3px, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
-}
 .brand-carousel:not(.is-ready) .brand-viewport,
 .brand-carousel.is-static .brand-viewport { overflow: visible; padding: 0; -webkit-mask-image: none; mask-image: none; }
 .brand-carousel:not(.is-ready) .brand-track-runner,
@@ -610,7 +610,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .topbar .top-left { gap: 10px 14px; font-size: .8rem; }
   .brand-card { flex-basis: clamp(148px, 39vw, 158px); min-height: 174px; padding: 18px 12px; }
   .brand-card-logo { height: 96px; }
-  .brand-card[data-brand-active="true"] { transform: scale(1.05); }
+  .brand-card[data-brand-active="true"] { transform: scale(1.07) translateY(-4px); }
   .whatsapp-float { right: 16px; bottom: 16px; width: 54px; height: 54px; }
   .site-footer { padding-top: 64px; }
 }

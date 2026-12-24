@@ -93,6 +93,9 @@
       var brandCards = [];
       var activeBrandCard = null;
       var brandFrame = 0;
+      var brandOffset = 0;
+      var brandLastTime = 0;
+      var brandSpeed = 90;
       var motionPreference = window.matchMedia &&
         window.matchMedia('(prefers-reduced-motion: reduce)');
       var reduceBrandMotion = !!(motionPreference && motionPreference.matches);
@@ -139,11 +142,24 @@
           window.cancelAnimationFrame(brandFrame);
           brandFrame = 0;
         }
+        brandLastTime = 0;
       }
 
-      function updateBrandFrame() {
+      function updateBrandFrame(now) {
         brandFrame = 0;
-        if (isBrandMotionPaused()) return;
+        if (isBrandMotionPaused()) {
+          brandLastTime = 0;
+          return;
+        }
+        if (brandLastTime && !reduceBrandMotion) {
+          var trackWidth = brandTrack.getBoundingClientRect().width;
+          if (trackWidth > 0) {
+            var elapsed = Math.min((now - brandLastTime) / 1000, 0.1);
+            brandOffset = (brandOffset + brandSpeed * elapsed) % trackWidth;
+            brandRunner.style.transform = 'translate3d(' + (-brandOffset) + 'px, 0, 0)';
+          }
+        }
+        brandLastTime = now;
         updateActiveBrand();
         brandFrame = window.requestAnimationFrame(updateBrandFrame);
       }
@@ -155,6 +171,7 @@
         if (paused) {
           stopBrandFrame();
         } else if (!brandFrame) {
+          brandLastTime = 0;
           updateActiveBrand();
           brandFrame = window.requestAnimationFrame(updateBrandFrame);
         }
@@ -165,6 +182,8 @@
         clearActiveBrand();
 
         if (reduceBrandMotion) {
+          brandOffset = 0;
+          brandRunner.style.transform = '';
           if (brandDuplicate) {
             brandDuplicate.remove();
             brandDuplicate = null;
